@@ -1,14 +1,13 @@
-import pygetwindow
 import pygetwindow as gw
 import pyautogui as pg
-import ctypes
+import cv2
+import numpy as np
 
 
 class WindowManager :
     def __init__(self, window_title="Tastria"):
         self.window_title = window_title
         self.window = None
-
     def locate_window(self):
         try:
             self.window = gw.getWindowsWithTitle(self.window_title)[0]
@@ -20,7 +19,26 @@ class WindowManager :
         except Exception as e:
             print(e)
             return False
+    def find_opencv_match(self):
+        im = pg.screenshot(region=(self.roi_left, self.roi_top, self.roi_size, self.roi_size))
+        open_cv_image = np.array(im)
+        roi_img = cv2.cvtColor(open_cv_image, cv2.COLOR_RGB2BGR)
 
+
+        lower_white = np.array([240, 240, 240])
+        upper_white = np.array([255, 255, 255])
+
+        white_mask = cv2.inRange(roi_img, lower_white, upper_white)
+
+        white_pixels = cv2.countNonZero(white_mask)
+
+        cv2.imshow("podglad ", white_mask)
+        cv2.waitKey(1)
+
+        print("Liczba białych pikseli:", white_pixels)
+
+        if white_pixels > 150:
+            return True
     def get_roi_bounds(self):
         if not self.window:
             return None
@@ -30,11 +48,9 @@ class WindowManager :
             width =  self.window.width
             height = self.window.height
             center_x = left + (width // 2)
-            center_y = top + (height // 2)
-            roi_size = 200
-            roi_left = center_x - (roi_size // 2)
-            roi_top = center_y - (roi_size // 2)
-            im = pg.screenshot(region=(roi_left, roi_top, roi_size, roi_size))
-            im.save(self.window_title + ".png")
-            print(width, " ", height)
+            center_y = top + ((height // 2) -120)
+            self.roi_size = 70
+            self.roi_left = center_x - (self.roi_size // 2)
+            self.roi_top = center_y - (self.roi_size // 2)
+
 

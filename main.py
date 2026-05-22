@@ -8,8 +8,12 @@ def print_hi(name):
 if __name__ == '__main__':
     time.sleep(5)
     bot_1 = WindowManager()
-    bot_1.locate_window()
-    bot_1.get_roi_bounds()
+    if bot_1.locate_window():
+        print("znaleziono okno")
+        bot_1.get_roi_bounds()
+        while True:
+            print("test")
+            bot_1.find_opencv_match()
 
 
 # See PyCharm help at https://www.jetbrains.com/help/pycharm/
