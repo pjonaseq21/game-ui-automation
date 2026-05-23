@@ -1,13 +1,23 @@
+import random
+
+import pyautogui
 import pygetwindow as gw
 import pyautogui as pg
 import cv2
 import numpy as np
+import time
+import random
+import pydirectinput as pdi
 
 
 class WindowManager :
     def __init__(self, window_title="Tastria"):
         self.window_title = window_title
         self.window = None
+    def press_space(self,keyword):
+        pdi.keyDown(keyword)
+        time.sleep(random.uniform(0.05, 0.15))
+        pdi.keyUp(keyword)
     def locate_window(self):
         try:
             self.window = gw.getWindowsWithTitle(self.window_title)[0]
@@ -53,4 +63,21 @@ class WindowManager :
             self.roi_left = center_x - (self.roi_size // 2)
             self.roi_top = center_y - (self.roi_size // 2)
 
-
+    def clean_eq(self):
+        columns = 5
+        rows = 9
+        slot_step=32
+        start_x = self.window.left + self.window.width - 160
+        start_y = self.window.top + (self.window.height // 2) + 100
+        for row in range(5):
+            for col in range(5):
+                target_x = start_x + (col * slot_step)
+                target_y = start_y + (row * slot_step)
+                self.right_click_at(target_x, target_y)
+                time.sleep(0.1)
+    def right_click_at(self, x, y):
+        random_x = x + random.randint(-5, 5)
+        random_y = y + random.randint(-5, 5)
+        pdi.moveTo(random_x, random_y)
+        time.sleep(random.uniform(0.05, 0.15))
+        pdi.rightClick()
